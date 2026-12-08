@@ -1,67 +1,280 @@
-# Gestor de Tareas (To-Do App) — Laravel + Vue 3
+# Gestor de Tareas
 
-Aplicación web de gestión de tareas desarrollada con **Laravel** en el backend y **Vue 3 (Composition API)** en el frontend, enfocada en una experiencia reactiva, validación robusta de datos, filtros combinables y código desacoplado.
+Aplicación web para la gestión y organización de tareas, desarrollada como prueba técnica utilizando **Laravel 13**, **Vue 3** y **MySQL**.
 
----
+El sistema permite administrar tareas personales, consultar estadísticas, aplicar filtros y mantener los datos asociados a la cuenta de cada usuario.
 
-## Tabla de Contenidos
+## Tecnologías utilizadas
 
-- [Características Principales](#-características-principales)
-- [Stack Tecnológico](#-stack-tecnológico)
-- [Arquitectura y Decisiones Técnicas](#-arquitectura-y-decisiones-técnicas)
-- [Requisitos Previos](#-requisitos-previos)
-- [Instalación y Ejecución en Local (Laragon)](#-instalación-y-ejecución-en-local-laragon)
-- [Estructura del Proyecto](#-estructura-del-proyecto)
-- [Mejoras Futuras](#-mejoras-futuras)
+### Backend
+- PHP 8.3+
+- Laravel 13
+- Laravel Sanctum para autenticación
+- MySQL
+- Eloquent ORM
+- API REST
 
----
+### Frontend
+- Vue 3 (Composition API y `<script setup>`)
+- Vite
+- Vue Router
+- Axios
+- Tailwind CSS 4
+- Lucide Vue Next
+- SweetAlert2
 
-## Características Principales
+## Funcionalidades
 
-- **CRUD Completo:** Creación, edición, cambio rápido de estado (`pendiente` / `completada`) y eliminación segura con confirmación/opción de deshacer (*undo*).
-- **Validación Estricta:** Rechazo de títulos vacíos o compuestos únicamente por espacios en blanco, validación de fechas límite y prioridades (`baja`, `media`, `alta`), reflejando mensajes claros desde Laravel.
-- **Filtros Combinables y Ordenamiento:** Filtrado simultáneo por estado, prioridad y texto de búsqueda (en título y descripción), además de ordenamiento dinámico ascendente/descendente por fecha de creación, fecha límite o prioridad.
-- **Indicadores en Tiempo Real:** Contadores visibles del total de tareas, tareas pendientes y tareas vencidas (`due_date` pasada y estado `pendiente`).
-- **UX y Sincronización:** Estados de carga (*loading*), estados vacíos (*empty states*) y bloqueo de envíos duplicados durante peticiones HTTP.
+### Gestión de tareas
+- Crear, consultar, editar y eliminar tareas.
+- Título obligatorio y descripción opcional.
+- Prioridades: baja, media y alta.
+- Estados: pendiente y completada.
+- Fecha límite opcional.
+- Cambio rápido del estado de una tarea.
 
----
+### Búsqueda y organización
+- Búsqueda por título y descripción.
+- Filtros por estado y prioridad.
+- Combinación de filtros.
+- Ordenamiento de tareas.
+- Paginación de resultados.
+- Estadísticas de tareas totales, pendientes y vencidas.
 
-## Stack Tecnológico
+### Autenticación
+- Registro de usuarios.
+- Inicio y cierre de sesión.
+- Autenticación mediante Laravel Sanctum.
+- Protección de rutas privadas.
+- Asociación de tareas con el usuario autenticado para que cada usuario consulte y administre únicamente sus propias tareas.
 
-- **Backend:** PHP 8.2+ / Laravel 11
-- **Frontend:** Vue 3 (`<script setup>` / Composition API), Vite, Tailwind CSS
-- **Base de Datos:** MySQL 8.0 / MariaDB
-- **Entorno Local:** Laragon
+### Experiencia de usuario
+- Interfaz adaptable y organizada.
+- Indicadores de carga y mensajes de respuesta.
+- Confirmación antes de eliminar tareas.
+- Notificaciones mediante SweetAlert2.
+- Validaciones y manejo de errores de la API.
 
----
+## Arquitectura del proyecto
 
-## Arquitectura y Decisiones Técnicas
+Se implementó una arquitectura desacoplada mediante una **API REST en Laravel** y una aplicación independiente en **Vue 3**.
 
-### 1. Arquitectura Desacoplada: API REST (Laravel) + SPA / Componentes Reactivos (Vue 3)
-Se optó por una arquitectura basada en **API RESTful** consumida desde **Vue 3** mediante Axios:
-- **Separación de responsabilidades:** El backend se encarga exclusivamente de la lógica de negocio, persistencia, validación y serialización JSON, mientras que el frontend gestiona la reactividad de la interfaz y el estado local sin recargas de página.
-- **Mantenibilidad:** Facilita escalar el cliente web o conectar futuros clientes (como una app móvil) reutilizando los mismos endpoints.
+```text
+task-manager/
+│
+├── backend/
+│   ├── app/
+│   │   ├── Http/
+│   │   │   └── Controllers/
+│   │   └── Models/
+│   ├── database/
+│   │   ├── migrations/
+│   │   └── seeders/
+│   ├── routes/
+│   │   └── api.php
+│   └── ...
+│
+├── frontend/
+│   ├── src/
+│   │   ├── components/
+│   │   ├── router/
+│   │   ├── services/
+│   │   ├── views/
+│   │   ├── App.vue
+│   │   └── main.js
+│   └── ...
+│
+└── README.md
+```
 
-### 2. Decisiones en el Backend (Laravel)
-- **Modelado e Índices (`database/migrations`):** Se definieron índices compuestos/individuales en `status`, `priority` y `due_date` para optimizar las consultas de filtrado combinable y el cálculo de tareas vencidas.
-- **Query Scopes en Eloquent (`app/Models/Task.php`):** Se encapsuló la lógica de filtrado (`scopeFilter`) y ordenamiento (`scopeSortBy`) dentro del modelo para mantener el controlador limpio, legible y reutilizable.
-- **Validación con Form Requests (`app/Http/Requests`):** Se delegó la validación y sanitización (incluyendo `trim` para evitar títulos con solo espacios en blanco) a clases `StoreTaskRequest` y `UpdateTaskRequest`, garantizando respuestas HTTP `422` consistentes.
-- **API Resources (`app/Http/Resources/TaskResource.php`):** Estandariza el contrato JSON entregado al frontend (incluyendo banderas calculadas como `is_overdue`).
+### Decisiones técnicas
 
-### 3. Decisiones en el Frontend (Vue 3)
-- **Composition API y Modularidad:** Uso estricto de `<script setup>` dividiendo la UI en componentes pequeños y cohesivos (`TaskForm`, `TaskFilters`, `TaskList`, `TaskItem`, `TaskStats`).
-- **Capa de Datos con Composables / Pinia:** Se extrajo la comunicación con la API y el manejo de estados (`loading`, `submitting`, `errors`) fuera de los componentes visuales para evitar lógica duplicada.
-- **Reactividad:** Uso de `watch` con *debounce* en el buscador de texto para evitar saturar el servidor con peticiones innecesarias mientras el usuario escribe, y `computed` para derivar indicadores y estados de interfaz.
+- **Laravel:** se utiliza para desarrollar la API, gestionar las reglas de negocio, validar las solicitudes y administrar la persistencia de datos mediante Eloquent.
+- **Vue 3:** permite construir una interfaz reactiva utilizando Composition API y componentes reutilizables.
+- **Axios:** centraliza la comunicación HTTP entre el frontend y el backend.
+- **Vue Router:** administra la navegación y la protección de las rutas.
+- **Sanctum:** permite gestionar la autenticación basada en sesiones para la aplicación SPA.
+- **MySQL:** almacena usuarios y tareas, manteniendo la relación entre ambos mediante claves foráneas.
+- **Tailwind CSS:** facilita la construcción de una interfaz consistente y adaptable.
 
----
+## Requisitos previos
 
-## Requisitos Previos
+Antes de instalar el proyecto, asegúrate de contar con:
 
-- **Laragon** (con PHP >= 8.2, Composer, MySQL/MariaDB y Node.js >= 18).
-- **Git** instalado.
+- PHP 8.3 o superior.
+- Composer.
+- Node.js y npm.
+- MySQL o MariaDB.
+- Git.
 
----
+## Instalación y configuración
 
-## Instalación y Ejecución en Local (Laragon)
+### 1. Clonar el repositorio
 
-1. **Clonar el repositorio dentro de la carpeta `www` de Laragon:**
+```bash
+git clone https://github.com/TU-USUARIO/Gestor-de-Tareas.git
+cd Gestor-de-Tareas
+```
+
+### 2. Configurar el backend
+
+Ingresar a la carpeta del backend:
+
+```bash
+cd backend
+```
+
+Instalar dependencias:
+
+```bash
+composer install
+```
+
+Crear el archivo de entorno:
+
+```bash
+cp .env.example .env
+```
+
+En Windows también puedes copiarlo manualmente o ejecutar:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Generar la clave de aplicación:
+
+```bash
+php artisan key:generate
+```
+
+### 3. Configurar la base de datos
+
+Crear una base de datos en MySQL, por ejemplo:
+
+```sql
+CREATE DATABASE task_manager;
+```
+
+Configurar las siguientes variables en el archivo `.env`:
+
+```env
+APP_NAME=TaskManager
+APP_ENV=local
+APP_KEY=
+APP_DEBUG=true
+APP_URL=http://localhost:8001
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=task_manager
+DB_USERNAME=root
+DB_PASSWORD=
+
+SESSION_DRIVER=database
+SESSION_LIFETIME=120
+SESSION_DOMAIN=localhost
+
+SANCTUM_STATEFUL_DOMAINS=localhost:5173,127.0.0.1:5173
+```
+
+Ajustar las credenciales de MySQL según la configuración de cada equipo.
+
+Ejecutar las migraciones:
+
+```bash
+php artisan migrate
+```
+
+Si el proyecto incluye datos de prueba configurados en sus seeders, pueden ejecutarse con:
+
+```bash
+php artisan db:seed
+```
+
+### 4. Iniciar el backend
+
+Desde la carpeta `backend`:
+
+```bash
+php artisan serve --port=8001
+```
+
+La API estará disponible en:
+
+```text
+http://localhost:8001/api
+```
+
+### 5. Configurar el frontend
+
+Abrir una terminal nueva y entrar a la carpeta del frontend:
+
+```bash
+cd frontend
+```
+
+Instalar dependencias:
+
+```bash
+npm install
+```
+
+### 6. Iniciar el frontend
+
+```bash
+npm run dev
+```
+
+La aplicación estará disponible en:
+
+```text
+http://localhost:5173
+```
+
+**Importante:** mantener ejecutándose ambas terminales: una para Laravel y otra para Vite.
+
+## Flujo de autenticación
+
+La aplicación utiliza Laravel Sanctum con autenticación basada en cookies y sesiones.
+
+1. El usuario se registra o inicia sesión desde Vue.
+2. El frontend obtiene la cookie CSRF de Sanctum.
+3. Axios envía las solicitudes incluyendo las credenciales necesarias.
+4. Laravel valida la sesión del usuario.
+5. Las rutas protegidas permiten acceder únicamente a usuarios autenticados.
+6. Las tareas se consultan y administran de acuerdo con el usuario propietario.
+
+## Endpoints principales
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | `/api/register` | Registrar usuario |
+| POST | `/api/login` | Iniciar sesión |
+| GET | `/api/user` | Consultar usuario autenticado |
+| POST | `/api/logout` | Cerrar sesión |
+| GET | `/api/tasks` | Consultar tareas |
+| POST | `/api/tasks` | Crear tarea |
+| GET | `/api/tasks/{id}` | Consultar una tarea |
+| PUT/PATCH | `/api/tasks/{id}` | Actualizar tarea |
+| DELETE | `/api/tasks/{id}` | Eliminar tarea |
+| PATCH | `/api/tasks/{id}/status` | Cambiar estado |
+| GET | `/api/tasks/stats` | Consultar estadísticas |
+
+## Mejoras futuras
+
+Con más tiempo, se podrían implementar las siguientes mejoras:
+
+- Incorporar pruebas automatizadas unitarias y de integración para backend y frontend.
+- Implementar validaciones mediante Form Requests y estandarizar las respuestas con API Resources.
+- Agregar recuperación de contraseña y verificación de correo electrónico.
+- Incorporar roles y permisos de usuario.
+- Mejorar la experiencia de usuario con notificaciones en tiempo real.
+- Implementar pruebas de accesibilidad y optimización del rendimiento.
+- Agregar documentación interactiva de la API mediante Swagger/OpenAPI.
+- Incorporar integración continua (CI/CD).
+
+## Autor
+
+Desarrollado como parte de una prueba técnica para evaluar conocimientos de desarrollo web Full Stack utilizando Laravel y Vue 3.
