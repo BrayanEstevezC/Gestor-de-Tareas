@@ -24,6 +24,7 @@ class UpdateTaskRequest extends FormRequest
                 'regex:/\S/',
             ],
 
+            
             'description' => [
                 'sometimes',
                 'nullable',
