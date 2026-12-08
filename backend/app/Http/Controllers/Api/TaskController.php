@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
@@ -11,9 +10,10 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 
 class TaskController extends Controller
 {
+
     public function index(Request $request): JsonResponse
     {
-        $tasks = Task::query()
+        $tasks = $request->user()->tasks()
             ->status($request->query('status'))
             ->priority($request->query('priority'))
             ->search($request->query('search'))
@@ -25,9 +25,12 @@ class TaskController extends Controller
 
         return response()->json($tasks);
     }
+
     public function store(StoreTaskRequest $request): JsonResponse
     {
-        $task = Task::create($request->validated());
+        $task = $request->user()->tasks()->create(
+            $request->validated()
+        );
 
         return response()->json([
             'message' => 'Tarea creada correctamente.',
@@ -35,8 +38,10 @@ class TaskController extends Controller
         ], 201);
     }
 
-    public function show(Task $task): JsonResponse
+    public function show(Request $request, Task $task): JsonResponse
     {
+        $task = $this->ownedTask($request, $task);
+
         return response()->json([
             'data' => $task,
         ]);
@@ -46,6 +51,8 @@ class TaskController extends Controller
         UpdateTaskRequest $request,
         Task $task
     ): JsonResponse {
+        $task = $this->ownedTask($request, $task);
+
         $task->update($request->validated());
 
         return response()->json([
@@ -54,8 +61,12 @@ class TaskController extends Controller
         ]);
     }
 
-    public function updateStatus(Request $request, Task $task): JsonResponse
-    {
+    public function updateStatus(
+        Request $request,
+        Task $task
+    ): JsonResponse {
+        $task = $this->ownedTask($request, $task);
+
         $validated = $request->validate([
             'status' => ['required', 'in:pending,completed'],
         ]);
@@ -70,8 +81,10 @@ class TaskController extends Controller
         ]);
     }
 
-    public function destroy(Task $task): JsonResponse
+    public function destroy(Request $request, Task $task): JsonResponse
     {
+        $task = $this->ownedTask($request, $task);
+
         $task->delete();
 
         return response()->json([
@@ -79,13 +92,26 @@ class TaskController extends Controller
         ]);
     }
 
-    public function stats(): JsonResponse
+    public function stats(Request $request): JsonResponse
     {
+        $tasks = $request->user()->tasks();
+
         return response()->json([
-            'total' => Task::count(),
-            'pending' => Task::where('status', Task::STATUS_PENDING)->count(),
-            'completed' => Task::where('status', Task::STATUS_COMPLETED)->count(),
-            'overdue' => Task::overdue()->count(),
+            'total' => (clone $tasks)->count(),
+            'pending' => (clone $tasks)
+                ->where('status', Task::STATUS_PENDING)
+                ->count(),
+            'completed' => (clone $tasks)
+                ->where('status', Task::STATUS_COMPLETED)
+                ->count(),
+            'overdue' => (clone $tasks)->overdue()->count(),
         ]);
+    }
+
+    private function ownedTask(Request $request, Task $task): Task
+    {
+        return $request->user()
+            ->tasks()
+            ->findOrFail($task->id);
     }
 }

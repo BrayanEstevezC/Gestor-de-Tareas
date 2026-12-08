@@ -1,10 +1,14 @@
-import axios from 'axios'
+
+import axios from 'axios';
+
 const api = axios.create({
-    baseURL : 'http://127.0.0.1:8001/api/',
+    baseURL: 'http://localhost:8001/api',
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
     },
-})
+    withCredentials: true,
+    withXSRFToken: true,
+});
 
 export default api;

@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Task extends Model
 {
@@ -41,6 +42,17 @@ class Task extends Model
         ];
     }
 
+    /**
+     * Relación: una tarea pertenece a un usuario.
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Filtrar tareas por estado.
+     */
     public function scopeStatus(
         Builder $query,
         ?string $status
@@ -51,6 +63,9 @@ class Task extends Model
         );
     }
 
+    /**
+     * Filtrar tareas por prioridad.
+     */
     public function scopePriority(
         Builder $query,
         ?string $priority
@@ -61,6 +76,9 @@ class Task extends Model
         );
     }
 
+    /**
+     * Buscar tareas por título o descripción.
+     */
     public function scopeSearch(
         Builder $query,
         ?string $search
