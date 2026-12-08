@@ -7,9 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Agregar columnas a la tabla tasks.
-     */
+
     public function up(): void
     {
         Schema::table('tasks', function (Blueprint $table) {
@@ -34,9 +32,6 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Eliminar las columnas agregadas.
-     */
     public function down(): void
     {
         Schema::table('tasks', function (Blueprint $table) {

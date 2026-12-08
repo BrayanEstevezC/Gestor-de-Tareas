@@ -24,9 +24,6 @@ class Task extends Model
     public const PRIORITY_MEDIUM = 'medium';
     public const PRIORITY_HIGH = 'high';
 
-    /**
-     * Atributos que pueden asignarse masivamente.
-     */
     protected $fillable = [
         'title',
         'description',
@@ -35,9 +32,6 @@ class Task extends Model
         'status',
     ];
 
-    /**
-     * Conversiones de atributos.
-     */
     protected function casts(): array
     {
         return [
@@ -47,9 +41,6 @@ class Task extends Model
         ];
     }
 
-    /**
-     * Filtrar tareas por estado.
-     */
     public function scopeStatus(
         Builder $query,
         ?string $status
@@ -60,9 +51,6 @@ class Task extends Model
         );
     }
 
-    /**
-     * Filtrar tareas por prioridad.
-     */
     public function scopePriority(
         Builder $query,
         ?string $priority
@@ -73,9 +61,6 @@ class Task extends Model
         );
     }
 
-    /**
-     * Buscar tareas por título o descripción.
-     */
     public function scopeSearch(
         Builder $query,
         ?string $search
