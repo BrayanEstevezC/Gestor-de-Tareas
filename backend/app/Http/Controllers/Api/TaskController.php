@@ -1,16 +1,17 @@
 <?php
+
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
+use App\Http\Requests\UpdateTaskStatusRequest;
 use App\Models\Task;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
 
 class TaskController extends Controller
 {
-
     public function index(Request $request): JsonResponse
     {
         $tasks = $request->user()->tasks()
@@ -62,18 +63,12 @@ class TaskController extends Controller
     }
 
     public function updateStatus(
-        Request $request,
+        UpdateTaskStatusRequest $request,
         Task $task
     ): JsonResponse {
         $task = $this->ownedTask($request, $task);
 
-        $validated = $request->validate([
-            'status' => ['required', 'in:pending,completed'],
-        ]);
-
-        $task->update([
-            'status' => $validated['status'],
-        ]);
+        $task->update($request->validated());
 
         return response()->json([
             'message' => 'Estado actualizado correctamente.',
@@ -98,12 +93,15 @@ class TaskController extends Controller
 
         return response()->json([
             'total' => (clone $tasks)->count(),
+
             'pending' => (clone $tasks)
                 ->where('status', Task::STATUS_PENDING)
                 ->count(),
+
             'completed' => (clone $tasks)
                 ->where('status', Task::STATUS_COMPLETED)
                 ->count(),
+
             'overdue' => (clone $tasks)->overdue()->count(),
         ]);
     }

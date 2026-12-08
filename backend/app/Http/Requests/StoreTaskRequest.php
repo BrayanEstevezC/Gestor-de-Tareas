@@ -1,8 +1,6 @@
 <?php
-
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreTaskRequest extends FormRequest
@@ -11,6 +9,16 @@ class StoreTaskRequest extends FormRequest
     {
         return true;
     }
+
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->title)) {
+            $this->merge([
+                'title' => trim($this->title),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
@@ -20,22 +28,18 @@ class StoreTaskRequest extends FormRequest
                 'max:150',
                 'regex:/\S/',
             ],
-
             'description' => [
                 'nullable',
                 'string',
             ],
-
             'priority' => [
                 'sometimes',
                 'in:low,medium,high',
             ],
-
             'due_date' => [
                 'nullable',
                 'date',
             ],
-
             'status' => [
                 'sometimes',
                 'in:pending,completed',
@@ -49,8 +53,21 @@ class StoreTaskRequest extends FormRequest
             'title.required' => 'El título es obligatorio.',
             'title.regex' => 'El título no puede contener únicamente espacios.',
             'title.max' => 'El título no puede superar los 150 caracteres.',
+            'description.string' => 'La descripción debe ser un texto válido.',
             'priority.in' => 'La prioridad seleccionada no es válida.',
+            'due_date.date' => 'La fecha límite no es válida.',
             'status.in' => 'El estado seleccionado no es válido.',
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'title' => 'título',
+            'description' => 'descripción',
+            'priority' => 'prioridad',
+            'due_date' => 'fecha límite',
+            'status' => 'estado',
         ];
     }
 }
