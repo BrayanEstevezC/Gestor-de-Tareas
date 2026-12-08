@@ -1,12 +1,18 @@
-<template>
-  <div>
-    <h1>Gestor de Tareas</h1>
-    <nav>
-      <router-link to="/">Dashboard</router-link>
-      |
-      <router-link to="/tasks">Tareas</router-link>
-    </nav>
+<script setup>
+import AppSidebar from './assets/components/AppSidebar.vue';
+import AppHeader from './assets/components/AppHeader.vue';
+</script>
 
-    <router-view />
+<template>
+  <div class="app-layout">
+    <AppSidebar />
+
+    <main class="main-content">
+      <AppHeader />
+
+      <section class="page-content">
+        <router-view />
+      </section>
+    </main>
   </div>
 </template>
