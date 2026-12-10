@@ -112,7 +112,7 @@ Antes de instalar el proyecto, asegúrate de contar con:
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/TU-USUARIO/Gestor-de-Tareas.git
+git clone https://github.com/BrayanEstevezC/Gestor-de-Tareas.git
 cd Gestor-de-Tareas
 ```
 
